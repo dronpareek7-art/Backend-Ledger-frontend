@@ -24,7 +24,7 @@ export default function CreateAccount() {
       <Steps current={1} />
       <Card className="space-y-4">
         <h1 className="text-xl font-semibold">Open your account</h1>
-        <p className="text-slate-600">You need an account before you can make a payment. It uses Indian rupees (INR) and starts with a zero balance.</p>
+        <p className="text-slate-600">You need an account before you can make a payment. It uses Indian rupees (INR) and your first account gets a ₹5,000 welcome balance.</p>
         <Alert>{error}</Alert>
         <Button loading={busy} onClick={handleCreate}>Create account</Button>
       </Card>
