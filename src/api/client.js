@@ -37,5 +37,6 @@ export const api = {
   createAccount: () => request("/account", { method: "POST" }),
   balance: (id) => request(`/account/balance/${id}`),
   directory: () => request("/account/directory"),
+  history: () => request("/transactions"),
   pay: (body) => request("/transactions", { method: "POST", body }),
 };

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router";
+import Footer from "./Footer.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Alert, Button } from "./ui.jsx";
 
@@ -17,6 +19,7 @@ export function Steps({ current }) {
 
 export function AuthLayout({ children }) {
   return (
+    <>
     <div className="grid min-h-screen md:grid-cols-2">
       <aside className="flex flex-col justify-center bg-ink p-8 text-white md:p-16">
         <p className="font-semibold">Backend Ledger</p>
@@ -29,6 +32,8 @@ export function AuthLayout({ children }) {
         <div className="w-full max-w-sm">{children}</div>
       </main>
     </div>
+    <Footer />
+    </>
   );
 }
 
@@ -52,9 +57,12 @@ export function AppLayout({ children }) {
     <>
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 p-4">
-          <strong>Backend Ledger</strong>
+          <Link to="/dashboard" className="font-semibold">Backend Ledger</Link>
           <div className="flex min-w-0 items-center gap-3">
-            <span className="truncate text-sm">{user.name}</span>
+            <Link to="/profile" aria-label="My profile" className="flex min-w-0 items-center gap-2 text-sm">
+              <img src="/avatar.svg" alt="" className="size-9 shrink-0 rounded-full" />
+              <span className="hidden truncate sm:block">{user.name}</span>
+            </Link>
             <Button variant="secondary" loading={busy} onClick={handleLogout}>Log out</Button>
           </div>
         </div>
@@ -63,6 +71,7 @@ export function AppLayout({ children }) {
         <Alert>{error}</Alert>
         {children}
       </main>
+      <Footer />
     </>
   );
 }

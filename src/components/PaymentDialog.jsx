@@ -40,6 +40,7 @@ export default function PaymentDialog({ fromAccount, person, balance, onPaid, on
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState(null);
+  const [unknown, setUnknown] = useState(false); // true when we cannot tell if money moved
 
   // showModal() makes the page behind inert and closes on Escape
   useEffect(() => { if (!ref.current.open) ref.current.showModal(); }, []);
@@ -69,15 +70,19 @@ export default function PaymentDialog({ fromAccount, person, balance, onPaid, on
         setStep("receipt");
         onPaid();
       } else {
+        setUnknown(true);
         setError(data.message);
+        setStep("failed");
       }
     } catch (e) {
+      setUnknown(e.status !== 400);
       setError(e.message);
+      setStep("failed");
     }
     setBusy(false);
   }
 
-  const title = { amount: `Pay ${person.name}`, review: "Review payment", receipt: "Receipt" }[step];
+  const title = { amount: `Pay ${person.name}`, review: "Review payment", receipt: "Payment successful", failed: unknown ? "Payment not confirmed" : "Payment failed" }[step];
 
   return (
     <dialog ref={ref} aria-labelledby="pay-title" onClose={onClose}
@@ -102,16 +107,27 @@ export default function PaymentDialog({ fromAccount, person, balance, onPaid, on
       {step === "review" && (
         <div className="space-y-4">
           <Rows items={[["To", person.name], ["Account ID", person.accountId], ["Amount", money(Number(amount))]]} />
-          <Alert>{error}</Alert>
           <div className="flex gap-3">
-            <Button variant="secondary" disabled={busy} onClick={() => { setError(""); setStep("amount"); }}>Back</Button>
+            <Button variant="secondary" disabled={busy} onClick={() => setStep("amount")}>Back</Button>
             <Button data-focus loading={busy} onClick={confirm} className="flex-1">Confirm payment</Button>
           </div>
         </div>
       )}
 
+      {step === "failed" && (
+        <div className="space-y-4">
+          <img src="/failed.gif" alt="" className="mx-auto size-28" />
+          <Alert>{error}</Alert>
+          {unknown && <p className="text-sm text-slate-600">Retrying is safe. You will not be charged twice.</p>}
+          <Button data-focus loading={busy} className="w-full" onClick={unknown ? confirm : () => setStep("amount")}>
+            {unknown ? "Try again" : "Change amount"}
+          </Button>
+        </div>
+      )}
+
       {step === "receipt" && (
         <div className="space-y-4">
+          <img src="/success.gif" alt="" className="mx-auto size-28" />
           <p role="status" className="font-medium text-teal">{receipt.message}</p>
           <Rows items={[
             ["Paid to", person.name],

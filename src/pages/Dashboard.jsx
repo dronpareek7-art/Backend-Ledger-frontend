@@ -3,6 +3,7 @@ import { Check, Copy, RefreshCw } from "lucide-react";
 import { api } from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { AppLayout, Steps } from "../components/Layout.jsx";
+import History from "../components/History.jsx";
 import PaymentDialog from "../components/PaymentDialog.jsx";
 import { Alert, Button, Card } from "../components/ui.jsx";
 import { initials, money } from "../lib/format.js";
@@ -23,6 +24,7 @@ export default function Dashboard() {
   const { account } = useAuth();
   const balance = useLoad(useCallback(async () => (await api.balance(account._id)).balance, [account._id]));
   const people = useLoad(useCallback(async () => (await api.directory()).accounts, []));
+  const history = useLoad(useCallback(async () => (await api.history()).transactions, []));
   const [person, setPerson] = useState(null);
   const [copied, setCopied] = useState("");
 
@@ -46,7 +48,7 @@ export default function Dashboard() {
       <section aria-label="Your balance" className="rounded-xl bg-ink p-6 text-white">
         <div className="flex items-center justify-between">
           <h1 className="text-slate-300">Available balance</h1>
-          <button aria-label="Refresh balance" onClick={balance.load} disabled={balance.loading} className="rounded p-2">
+          <button aria-label="Refresh balance" onClick={() => { balance.load(); history.load(); }} disabled={balance.loading} className="rounded p-2">
             <RefreshCw className={`size-5 ${balance.loading ? "animate-spin motion-reduce:animate-none" : ""}`} />
           </button>
         </div>
@@ -98,9 +100,11 @@ export default function Dashboard() {
         )}
       </Card>
 
+      <History {...history} />
+
       {person && (
         <PaymentDialog fromAccount={account._id} person={person} balance={balance.data}
-          onPaid={balance.load} onClose={() => setPerson(null)} />
+          onPaid={() => { balance.load(); history.load(); }} onClose={() => setPerson(null)} />
       )}
     </AppLayout>
   );
